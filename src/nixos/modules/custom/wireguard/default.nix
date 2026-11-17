@@ -30,7 +30,7 @@ in
     peers = mkOption {
       description = "wg peers name, public key, allowed ips";
       type = types.listOf types.attrs;
-      default = [];
+      default = [ ];
     };
   };
   config = mkMerge [
@@ -60,9 +60,9 @@ in
           interfaces.wg0 = {
             table = "1000";
             fwMark = "0x1b39";
-            ips = cfg.ips;
-            privateKeyFile = cfg.privateKeyFile;
-            peers = cfg.peers;
+            inherit (cfg) ips;
+            inherit (cfg) privateKeyFile;
+            inherit (cfg) peers;
           };
         };
       };
