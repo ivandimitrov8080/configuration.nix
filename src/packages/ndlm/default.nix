@@ -13,8 +13,8 @@ rustPlatform.buildRustPackage rec {
   src = fetchFromGitHub {
     owner = "ivandimitrov8080";
     repo = "ndlm";
-    rev = "3cb54156777d875ee55bfc234295c15f256790d9";
-    hash = "sha256-EjtYr6YzvJKverRFfvQy+7lL73GUGzN30VR0hOtla3g=";
+    rev = "d2e7e3b573a69458525879f541fda45348775537";
+    hash = "sha256-u5LexHgqgz7s40VrpwKVvQslpMsCnjVuJ4lLiT7yl80=";
   };
   nativeBuildInputs = [
     pkg-config
