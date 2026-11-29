@@ -11,10 +11,10 @@ let
     mkOption
     ;
   inherit (lib.types) str;
-  cfg = config.meta.bingwp;
+  cfg = config.custom.bingwp;
 in
 {
-  options.meta.bingwp = {
+  options.custom.bingwp = {
     enable = mkEnableOption "enable bingwp config";
     downloadDir = mkOption {
       type = str;
