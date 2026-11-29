@@ -25,7 +25,7 @@ in
     ./modules/custom/graphicalBoot
     ./modules/custom/graphics
     ./modules/custom/hyprland
-    ./modules/custom/minimal
+    ./modules/custom/workstation
     ./modules/custom/shells
     ./modules/custom/swayland
     ./modules/custom/wireguard
