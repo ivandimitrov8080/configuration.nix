@@ -6,10 +6,10 @@
 }:
 let
   inherit (lib) mkIf mkEnableOption;
-  cfg = config.meta.graphics;
+  cfg = config.custom.graphics;
 in
 {
-  options.meta.graphics = {
+  options.custom.graphics = {
     enable = mkEnableOption "graphics drivers and the base xdg portal";
   };
 
