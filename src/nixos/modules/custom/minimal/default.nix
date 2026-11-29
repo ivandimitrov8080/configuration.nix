@@ -172,7 +172,6 @@ in
       pipewire.enable = true;
       dbus.enable = true;
       locate.enable = true;
-      resolved.enable = true;
       guix.enable = true;
       libretranslate.enable = mkIf cfg.workstation true;
       transmission = mkIf cfg.workstation {
