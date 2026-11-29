@@ -97,7 +97,7 @@ in
       dbus.enable = true;
       locate.enable = true;
       guix.enable = true;
-      libretranslate.enable = mkIf cfg.workstation true;
+      libretranslate.enable = true;
       transmission.enable = true;
     };
   };
