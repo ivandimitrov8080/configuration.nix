@@ -74,14 +74,16 @@ in
         };
         unbound.settings = {
           do-not-query-localhost = "no";
-          interface = [
-            "127.0.0.1"
-            "10.0.0.1"
-          ];
-          access-control = [
-            "127.0.0.0/8 allow"
-            "10.0.0.0/24 allow"
-          ];
+          server = {
+            interface = [
+              "127.0.0.1"
+              "10.0.0.1"
+            ];
+            access-control = [
+              "127.0.0.0/8 allow"
+              "10.0.0.0/24 allow"
+            ];
+          };
           forward-zone = [
             {
               name = ".";
