@@ -9,10 +9,10 @@ let
     mkIf
     mkEnableOption
     ;
-  cfg = config.meta.swayland;
+  cfg = config.custom.swayland;
 in
 {
-  options.meta.swayland = {
+  options.custom.swayland = {
     enable = mkEnableOption "enable swayland config";
   };
   config = mkIf cfg.enable {
