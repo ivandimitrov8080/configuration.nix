@@ -24,7 +24,6 @@ in
     ./modules/custom/dns
     ./modules/custom/graphicalBoot
     ./modules/custom/graphics
-    ./modules/custom/host
     ./modules/custom/hyprland
     ./modules/custom/minimal
     ./modules/custom/shells
