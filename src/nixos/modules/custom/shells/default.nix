@@ -17,6 +17,7 @@ in
   };
 
   config = mkIf cfg.enable {
+    users.defaultUserShell = pkgs.nushell;
     programs = {
       starship.enable = true;
       bash.enable = true;
