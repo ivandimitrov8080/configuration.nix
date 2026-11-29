@@ -12,9 +12,7 @@ let
     concatMapStringsSep
     types
     ;
-  cfg = config.meta.dns;
-
-  listenAddress = "${cfg.listen.address}:${toString cfg.listen.port}";
+  cfg = config.custom.dns;
 
   egressRules = ''
     table inet filter {
@@ -37,64 +35,64 @@ let
   '';
 in
 {
-  options.meta.dns = {
+  options.custom.dns = {
     servers = mkOption {
       type = types.listOf types.str;
       default = [ ];
       description = ''
-        Resolvers this host must use for both resolving and per-link DNS.
-        Usually the wireguard hub address; kept as host data.
+        The DNS servers to use.
       '';
     };
+    dnscrypt.enable = mkEnableOption "dnscrypt-proxy";
+    unbound.enable = mkEnableOption "unbound";
 
-    listen = {
-      address = mkOption {
-        type = types.str;
-        default = "127.0.0.1";
-        description = "Address dnscrypt-proxy listens on.";
-      };
-      port = mkOption {
-        type = types.port;
-        default = 53;
-        description = "Port dnscrypt-proxy listens on.";
-      };
-    };
-
-    dnscrypt = {
-      enable = mkEnableOption "dnscrypt-proxy on meta.dns.listen";
-      settings = mkOption {
-        type = types.attrs;
-        default = { };
-        description = "Extra services.dnscrypt-proxy.settings.";
-      };
-    };
-
-    egress = {
-      restrict = mkEnableOption "drop outgoing DNS that does not target meta.dns.servers";
-    };
+    killswitch.enable = mkEnableOption "drop outgoing DNS that does not target custom.dns.servers";
   };
 
   config = mkMerge [
-    (mkIf (cfg.servers != [ ]) {
-      networking.nameservers = cfg.servers;
-      services.resolved = {
-        enable = true;
-        settings.Resolve.FallbackDNS = cfg.servers;
+    {
+      services.resolved.enable = false;
+      networking = {
+        nameservers = cfg.servers;
+        resolvconf.enable = true;
       };
+    }
+    (mkIf cfg.unbound.enable {
+      services.unbound.enable = true;
     })
-
     (mkIf cfg.dnscrypt.enable {
-      services.dnscrypt-proxy = {
-        enable = true;
-        settings = {
-          cache = true;
-          listen_addresses = [ listenAddress ];
-        }
-        // cfg.dnscrypt.settings;
+      services = {
+        dnscrypt-proxy = {
+          enable = true;
+          settings =
+            let
+              port = if cfg.unbound.enable then "5353" else "53";
+            in
+            {
+              listen_addresses = [ "127.0.0.1:${port}" ];
+            };
+        };
+        unbound.settings = {
+          do-not-query-localhost = false;
+          interface = [
+            "127.0.0.1"
+            "10.0.0.1"
+          ];
+          access-control = [
+            "127.0.0.0/8 allow"
+            "10.0.0.0/24 allow"
+          ];
+          forward-zone = [
+            {
+              name = ".";
+              forward-addr = [ "127.0.0.1@5353" ];
+            }
+          ];
+        };
       };
     })
 
-    (mkIf cfg.egress.restrict {
+    (mkIf cfg.killswitch.enable {
       networking.nftables = {
         enable = true;
         ruleset = lib.mkDefault egressRules;
