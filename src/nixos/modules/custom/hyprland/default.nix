@@ -9,10 +9,10 @@ let
     mkIf
     mkEnableOption
     ;
-  cfg = config.meta.hyprland;
+  cfg = config.custom.hyprland;
 in
 {
-  options.meta.hyprland = {
+  options.custom.hyprland = {
     enable = mkEnableOption "enable hyprland config";
   };
   config = mkIf cfg.enable {
