@@ -9,10 +9,10 @@ let
     mkIf
     mkEnableOption
     ;
-  cfg = config.meta.shells;
+  cfg = config.custom.shells;
 in
 {
-  options.meta.shells = {
+  options.custom.shells = {
     enable = mkEnableOption "enable zsh, xonsh, starship";
   };
 
