@@ -16,7 +16,7 @@ in
     enable = mkEnableOption "enable hyprland config";
   };
   config = mkIf cfg.enable {
-    meta.graphics.enable = true;
+    custom.graphics.enable = true;
     programs.hyprlock.enable = true;
     programs.hyprland.enable = true;
     programs.hyprland.withUWSM = true;

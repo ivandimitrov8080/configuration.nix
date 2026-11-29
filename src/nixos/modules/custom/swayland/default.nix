@@ -16,7 +16,7 @@ in
     enable = mkEnableOption "enable swayland config";
   };
   config = mkIf cfg.enable {
-    meta.graphics.enable = true;
+    custom.graphics.enable = true;
     programs.sway.enable = true;
     programs.sway.package = pkgs.swayfx;
     programs.sway.wrapperFeatures.gtk = true;
