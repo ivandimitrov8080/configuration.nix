@@ -9,20 +9,18 @@ let
     mkIf
     mkEnableOption
     mkOption
-    optionalString
     types
     ;
-  cfg = config.meta.graphicalBoot;
+  cfg = config.custom.graphicalBoot;
 in
 {
-  options.meta.graphicalBoot = {
+  options.custom.graphicalBoot = {
     enable = mkEnableOption "enable graphical boot config";
-    plymouthTheme = mkOption {
-      type = types.nullOr types.str;
-      default = null;
+    themeFile = mkOption {
+      type = types.str;
+      default = "/etc/plymouth/themes/catppuccin-mocha/catppuccin-mocha.plymouth";
       description = ''
-        Optional Plymouth theme file passed to the greeter. Set this only on
-        hosts whose theme package is actually installed.
+        Plymouth theme file passed to the greeter.
       '';
     };
   };
@@ -34,7 +32,7 @@ in
         default_session =
           let
             greeter = lib.getExe pkgs.ndlm;
-            themeArg = optionalString (cfg.plymouthTheme != null) "--theme-file ${cfg.plymouthTheme}";
+            themeArg = "--theme-file ${cfg.themeFile}";
           in
           {
             command = lib.mkForce "${greeter} ${themeArg}";
