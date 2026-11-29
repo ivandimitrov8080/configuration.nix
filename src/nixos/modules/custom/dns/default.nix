@@ -73,7 +73,7 @@ in
             };
         };
         unbound.settings = {
-          do-not-query-localhost = false;
+          do-not-query-localhost = "no";
           interface = [
             "127.0.0.1"
             "10.0.0.1"
