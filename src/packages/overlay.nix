@@ -11,13 +11,13 @@ in
   english-words = callPackage ./english-words { };
   askpass = callPackage ./askpass { };
   notmuch-ics-import = callPackage ./notmuch-ics-import { };
-  scenefx = prev.scenefx.overrideAttrs (old: {
+  scenefx = prev.scenefx.overrideAttrs (_old: {
     patches = ./scenefx.patch;
   });
-  wlroots_0_20 = prev.wlroots_0_20.overrideAttrs (old: {
+  wlroots_0_20 = prev.wlroots_0_20.overrideAttrs (_old: {
     patches = ./wlroots.patch;
   });
-  wpaperd = prev.wpaperd.overrideAttrs (old: {
+  wpaperd = prev.wpaperd.overrideAttrs (_old: {
     patches = ./wpaperd.patch;
   });
 }
