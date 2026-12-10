@@ -206,7 +206,7 @@ mkDefaultAttrs {
         la = "ls -al";
       };
       extraConfig = lib.mkAfter ''
-        def l [...args] { ls -al | select name type readonly mode num_links inode user group size created accessed modified | sort-by name | sort-by type }
+        ${builtins.readFile ./custom_nushell_commands.nu}
       '';
     };
     tmux = {

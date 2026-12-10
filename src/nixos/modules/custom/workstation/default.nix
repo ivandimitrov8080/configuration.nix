@@ -38,7 +38,7 @@ in
       ];
       wordlist.enable = true;
       variables = {
-        SUDO_ASKPASS = "${pkgs.askpass}/bin/askpass";
+        SUDO_ASKPASS = "nu -c askpass";
         NIX_SUDOOPTS = "-A";
       };
     };
