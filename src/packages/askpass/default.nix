@@ -1,7 +1,7 @@
 {
   writers,
   lib,
-  haskellPackages,
+  rofrecently,
   ...
 }:
 writers.writeNuBin "askpass" {
@@ -10,7 +10,7 @@ writers.writeNuBin "askpass" {
     "PATH"
     ":"
     "${lib.makeBinPath [
-      haskellPackages.frecently
+      rofrecently
     ]}"
   ];
 } (builtins.readFile ./main.nu)

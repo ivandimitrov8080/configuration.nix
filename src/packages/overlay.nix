@@ -10,6 +10,7 @@ in
   ndlm = callPackage ./ndlm { };
   english-words = callPackage ./english-words { };
   askpass = callPackage ./askpass { };
+  rofrecently = callPackage ./rofrecently { };
   notmuch-ics-import = callPackage ./notmuch-ics-import { };
   scenefx = prev.scenefx.overrideAttrs (_old: {
     patches = ./scenefx.patch;
