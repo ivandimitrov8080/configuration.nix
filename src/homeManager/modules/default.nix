@@ -206,6 +206,7 @@ mkDefaultAttrs {
         la = "ls -al";
       };
       extraConfig = lib.mkAfter ''
+        $env.PATH ++= [${lib.makeBinPath (with pkgs; [ haskellPackages.frecently ])}]
         ${builtins.readFile ./custom_nushell_commands.nu}
       '';
     };

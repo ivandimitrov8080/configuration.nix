@@ -15,6 +15,13 @@ def rofrecently [name: string, ...options: list<string>] {
 }
 
 def askpass [] {
-  let pwds: list<string> = (fd -C ($env.PASSWORD_STORE_DIR) -e gpg --format '{.}')
+  let pwds: list<string> = (fd -C ($env.PASSWORD_STORE_DIR) -e gpg --format '{.}' | lines)
   pass (rofrecently pass ...$pwds)
+}
+
+def ropen [...options: list<record>] {
+  let names = ($options | get name)
+  let selected_name = (rofrecently open ...$names)
+  let selected_value = ($options | where name == $selected_name | get value | first)
+  xdg-open $selected_value
 }
