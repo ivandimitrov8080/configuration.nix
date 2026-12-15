@@ -557,6 +557,12 @@ mkDefaultAttrs {
         titlebar = false;
         border = 0;
       };
+      input = {
+        "type:touchpad" = {
+          tap = "enabled";
+          dwt = "enabled";
+        };
+      };
       keybindings = lib.mkOptionDefault {
         "XF86AudioMute" = "exec volume sink toggle";
         "Shift+XF86AudioMute" = "exec volume source toggle";
