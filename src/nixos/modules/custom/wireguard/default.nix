@@ -10,13 +10,22 @@ let
     mkEnableOption
     mkMerge
     types
+    concatStringsSep
+    optionalString
+    optionals
     ;
   cfg = config.custom.wireguard;
+  localhostIps = [
+    "192.168.0.0/16"
+    "169.254.0.0/16"
+    "172.16.42.0/24"
+  ];
 in
 {
   options.custom.wireguard = {
     enable = mkEnableOption "custom wireguard config to be used as a VPN client";
     killswitch = mkEnableOption "wireguard killswitch to prevent leaks";
+    localhost = mkEnableOption "allow localhost access for ips ${localhostIps}";
     ips = mkOption {
       description = "The IP addr of the interface";
       type = types.listOf types.str;
@@ -33,7 +42,7 @@ in
       default = [ ];
     };
   };
-  config = mkMerge [
+  config = mkIf cfg.enable (mkMerge [
     (mkIf cfg.killswitch {
       networking = {
         nftables = {
@@ -42,10 +51,12 @@ in
             table inet killswitch {
               chain output {
                 type filter hook output priority 0; policy drop;
+                iifname "lo" accept
                 oifname "lo" accept
                 oifname "wg0" accept
                 meta mark 0x1b39 accept
                 ct state established,related accept
+                ${optionalString cfg.localhost "ip daddr { ${concatStringsSep ", " localhostIps} } accept"}
               }
             }
           '';
@@ -66,19 +77,27 @@ in
           };
         };
       };
-      systemd.network.networks."40-wg0".routingPolicyRules = [
-        {
-          FirewallMark = 6969;
-          InvertRule = true;
-          Table = 1000;
-          Priority = 10;
-        }
-        {
-          SuppressPrefixLength = 0;
-          Table = "main";
-          Priority = 20;
-        }
-      ];
+      systemd.network.networks."40-wg0".routingPolicyRules =
+        (optionals cfg.localhost (
+          map (To: {
+            inherit To;
+            Table = "main";
+            Priority = 5;
+          }) localhostIps
+        ))
+        ++ [
+          {
+            FirewallMark = 6969;
+            InvertRule = true;
+            Table = 1000;
+            Priority = 10;
+          }
+          {
+            SuppressPrefixLength = 0;
+            Table = "main";
+            Priority = 20;
+          }
+        ];
     })
-  ];
+  ]);
 }
