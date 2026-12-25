@@ -45,11 +45,25 @@ in
     };
     dnscrypt.enable = mkEnableOption "dnscrypt-proxy";
     unbound.enable = mkEnableOption "unbound";
+    unbound.listen = mkOption {
+      type = types.listOf types.str;
+      default = [ "127.0.0.1" ];
+      description = ''
+        The interfaces to listen on.
+      '';
+    };
+    unbound.allow = mkOption {
+      type = types.listOf types.str;
+      default = [ "127.0.0.1/32" ];
+      description = ''
+        The interfaces to allow queries from.
+      '';
+    };
 
     killswitch.enable = mkEnableOption "drop outgoing DNS that does not target custom.dns.servers";
   };
 
-  config = mkMerge [
+  config = mkIf (cfg.servers != [ ]) (mkMerge [
     {
       services.resolved.enable = false;
       networking = {
@@ -58,47 +72,43 @@ in
       };
     }
     (mkIf cfg.unbound.enable {
-      services.unbound.enable = true;
-    })
-    (mkIf cfg.dnscrypt.enable {
-      services = {
-        dnscrypt-proxy = {
-          enable = true;
-          settings =
-            let
-              port = if cfg.unbound.enable then "5353" else "53";
-            in
-            {
-              listen_addresses = [ "127.0.0.1:${port}" ];
-            };
-        };
-        unbound.settings = {
+      services.unbound = {
+        enable = true;
+        settings = {
           server = {
-            do-not-query-localhost = "no";
-            interface = [
-              "127.0.0.1"
-              "10.0.0.1"
-            ];
-            access-control = [
-              "127.0.0.0/8 allow"
-              "10.0.0.0/24 allow"
-            ];
+            interface = cfg.unbound.listen;
+            access-control = map (s: "${s} allow") cfg.unbound.allow;
           };
-          forward-zone = [
-            {
-              name = ".";
-              forward-addr = [ "127.0.0.1@5353" ];
-            }
-          ];
         };
       };
     })
-
+    (mkIf cfg.dnscrypt.enable {
+      services =
+        let
+          dnscryptPort = if cfg.unbound.enable then "5353" else "53";
+        in
+        {
+          dnscrypt-proxy = {
+            enable = true;
+            settings = {
+              listen_addresses = [ "127.0.0.1:${dnscryptPort}" ];
+            };
+          };
+          unbound.settings = {
+            forward-zone = [
+              {
+                name = ".";
+                forward-addr = [ "127.0.0.1@${dnscryptPort}" ];
+              }
+            ];
+          };
+        };
+    })
     (mkIf cfg.killswitch.enable {
       networking.nftables = {
         enable = true;
         ruleset = lib.mkDefault egressRules;
       };
     })
-  ];
+  ]);
 }
