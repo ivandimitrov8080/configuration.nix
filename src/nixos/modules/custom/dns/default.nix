@@ -76,6 +76,7 @@ in
         enable = true;
         settings = {
           server = {
+            do-not-query-localhost = "no";
             interface = cfg.unbound.listen;
             access-control = map (s: "${s} allow") cfg.unbound.allow;
           };
